@@ -1,0 +1,14 @@
+TORNEO DE TRUCO - CLUB - sabado 7/11
+
+PAREJA;GANADOS;PERDIDOS
+PEREZ - SOSA;4;1
+ROMERO - TORRES;4;1
+DIAZ - FERNANDEZ;3;2
+GOMEZ - RODRIGUEZ;2;3
+ACOSTA - VEGA;1;4
+LUNA - CASTRO;1;4
+
+final: PEREZ-SOSA le gano a ROMERO-TORRES 2 a 1
+premio: un lechon. hubo discusion por un envido, queda en acta jaja
+
+proxima fecha: 5 de diciembre, anotarse con el Negro

@@ -1,0 +1,126 @@
+REGISTRO DE LA CLASE 03
+Fecha: 25 de noviembre de 2026
+Carpeta de trabajo: C:\Users\acornejo\Desktop\IAGenerativa
+
+------------------------------------------------------------
+1. VERIFICACIÓN DE LIBRERÍAS PYTHON
+------------------------------------------------------------
+- Se consultó si estaban instaladas openpyxl y python-docx.
+- Resultado: openpyxl 3.1.5 y python-docx 1.2.0 ya estaban instaladas.
+- No fue necesario instalarlas en ese momento.
+
+------------------------------------------------------------
+2. CLASE03_PUNTO09 - CONVERSIÓN DE PDF A WORD
+------------------------------------------------------------
+- Archivo de entrada: clase03_punto09\legislacion_leyes_decretos_2014_ley5378.pdf
+- Se instaló pdf2docx 0.5.13 y sus dependencias (PyMuPDF 2.1,
+  opencv-python-headless, numpy, onnxruntime, fire, fonttools, etc.),
+  porque no estaban disponibles.
+- Se convirtió el PDF a Word con pdf2docx.
+- Archivo generado: clase03_punto09\legislacion_leyes_decretos_2014_ley5378.docx
+- Verificación: 27 páginas, 369 párrafos, 60 tablas; acentos y el signo "°"
+  conservados correctamente. El PDF original quedó intacto.
+
+------------------------------------------------------------
+3. CLASE03_PUNTO10 - DESCOMPRESIÓN DEL ARCHIVO RAR
+------------------------------------------------------------
+- La carpeta clase03_punto10 estaba vacía.
+- El archivo SociosInscriptos_PorLineas.rar se encontró en
+  C:\Users\acornejo\Downloads y se copió a clase03_punto10.
+- Se extrajo con tar.exe de Windows (sin instalar nada).
+- Archivo obtenido: clase03_punto10\SociosInscriptos_PorLineas.txt
+  (23.313 bytes, 100 líneas con 10 nombres por línea).
+
+------------------------------------------------------------
+4. CLASE03_PUNTO10 - EXCEL DE SOCIOS
+------------------------------------------------------------
+- Se creó clase03_punto10\SociosInscriptos_PorLineas.xlsx con openpyxl.
+- Se separaron los 1000 nombres del .txt y se colocó un socio por fila.
+- Columnas: "N°" (numeración del 1 al 1000) y "Socio".
+- Orden alfabético ignorando tildes y eñes.
+- Se agregó encabezado con filtro y primera fila fija.
+- Observación: el nombre "SORIA MARIA DEL VALLE" aparece dos veces en el
+  archivo original; se mantuvieron las 1000 filas para respetar "todos los socios".
+
+------------------------------------------------------------
+5. CLASE03_PUNTO11 - COMBINACIÓN DE CORRESPONDENCIA
+------------------------------------------------------------
+- Archivos de entrada:
+  - clase03_punto11\Nota Socio.docx (plantilla con los campos
+    "Nro. Socio" y "Nombre de Socio").
+  - clase03_punto11\SociosInscriptos_PorLineas.xlsx (1000 socios,
+    encabezados "N° SOCIO" y "Nombre Socio").
+- Se realizó una combinación de correspondencia con python-docx y openpyxl.
+- Archivo generado: clase03_punto11\NotasSocio_Combinadas.docx
+- Resultado: 1000 notas personalizadas, una por página (999 saltos de página),
+  8000 párrafos en total y ningún placeholder sin rellenar.
+- Se quitaron las comillas tipográficas que envolvían los campos de la plantilla,
+  de modo que las notas quedaron como "Sr. Socio 1" / "ABREGU ELISA ZARA".
+- Se conservaron el texto, los estilos y el formato de página de la plantilla.
+
+------------------------------------------------------------
+6. CLASE03_PUNTO12 - NOTAS INDIVIDUALES
+------------------------------------------------------------
+- A pedido del usuario, se generaron archivos separados en
+  clase03_punto12\ (se creó la carpeta).
+- Se crearon 1000 archivos .docx con el formato
+  "NNN - NOMBRE DEL SOCIO.docx", por ejemplo:
+  "001 - ABREGU ELISA ZARA.docx" y "1000 - ZOLORZANO FRANCISCA ROSA.docx".
+- El número se padded con ceros a la izquierda para que el orden por nombre
+  de archivo coincida con la numeración.
+- Cada nota tiene los campos reemplazados por el número y el nombre del socio.
+- Verificación: 1000 archivos, sin placeholders pendientes.
+
+------------------------------------------------------------
+7. CLASE03_PUNTO13 - PERSONAS Y REQUERIMIENTO DE DOCUMENTACIÓN
+------------------------------------------------------------
+- Se buscó PersonasEjercicio19.xlsx en Descargas y se copió a
+  clase03_punto13\PersonasEjercicio19.xlsx (se creó la carpeta).
+- El Excel tiene 2000 registros y 22 columnas: Nro Socio, DNI, Apellido,
+  Nombres, Localidad, Tiene Vehiculo, Presento DNI, Fecha Entrega DNI,
+  Presento Partida Nac, Fecha Entrega Partida Nac, Presento CUIL,
+  Fecha Entrega CUIL, Presento Domicilio, Fecha Entrega Domicilio,
+  Presento Apto Medico, Fecha Entrega Apto Medico, Presento Foto Carnet,
+  Fecha Entrega Foto Carnet, Presento Titulo Automotor,
+  Fecha Entrega Titulo Automotor, Presento Poliza Seguro y
+  Fecha Entrega Poliza Seguro.
+- Filtro aplicado: "Presento DNI = NO" y "Tiene Vehiculo = NO".
+  Se seleccionaron 58 personas.
+- Se generaron 58 notas individuales en
+  clase03_punto13\Notas Documentacion\ con el formato
+  "NNN - APELLIDO NOMBRES - Requerimiento de documentacion.docx".
+- Contenido de cada nota:
+  - Título "REQUERIMIENTO DE DOCUMENTACIÓN" y fecha 25/11/2026.
+  - Destinatario con nombre, DNI, número de socio y localidad.
+  - Párrafo indicando que no presentó el DNI y que no registra vehículo.
+  - Tabla con los 22 datos completos de la persona (23 filas contando encabezado),
+    incluyendo estado y fecha de entrega de cada documento.
+  - Lista de documentación pendiente: siempre el DNI y, según cada caso,
+    partida de nacimiento, CUIL, domicilio, apto médico y foto para carnet.
+  - Exigencia de presentación en un plazo de diez (10) días hábiles.
+  - Aclaración de que título automotor y póliza de seguro no se exigen
+    por no registrar vehículo.
+  - Firma "El profe Daniel", para mantener el estilo de la nota anterior.
+- Detalle técnico: la plantilla no tenía los estilos "Table Grid" ni
+  "List Bullet", por lo que los bordes de la tabla se agregaron con XML
+  (w:tblBorders) y la lista de pendientes se armó con guiones.
+- Se dejó intacto el archivo vacío
+  clase03_punto13\Nuevo Documento de Microsoft Word.docx.
+
+------------------------------------------------------------
+8. RESUMEN DE HERRAMIENTAS
+------------------------------------------------------------
+- Python: openpyxl, python-docx, pdf2docx, PyMuPDF.
+- Windows: tar.exe para extraer el RAR.
+- Instalado hoy: pdf2docx y sus dependencias (PyMuPDF, numpy,
+  opencv-python-headless, onnxruntime, fire, fonttools, entre otros).
+- openpyxl y python-docx ya estaban instalados; no se instalaron nuevamente.
+
+------------------------------------------------------------
+9. OBSERVACIONES GENERALES
+------------------------------------------------------------
+- Los archivos originales (PDF, RAR, Excel de socios y Excel de personas)
+  se conservaron en su ubicación.
+- Las tareas se realizaron dentro de C:\Users\acornejo\Desktop\IAGenerativa,
+  creando las carpetas que no existían.
+- Se priorizó conservar el formato de las plantillas y el orden de los datos.
