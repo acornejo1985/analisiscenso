@@ -369,7 +369,7 @@
     const colors = D.provincias.map(p => p.provincia === 'Catamarca' ? palette.coral : (p.provincia === 'Ciudad Autónoma de Buenos Aires' ? palette.navy : 'rgba(31,157,122,0.65)'));
     new Chart(ctx, {
       type: 'bubble',
-      data: { datasets: [{ label: 'Provincias', data, backgroundColor: colors, borderColor: colors.map(c => c === 'rgba(31,157,122,0.65)' #1f9d7a : c), borderWidth: 1 }] },
+      data: { datasets: [{ label: 'Provincias', data, backgroundColor: colors, borderColor: colors.map(c => c === 'rgba(31,157,122,0.65)' ? palette.teal : c), borderWidth: 1 }] },
       options: {
         responsive: true,
         maintainAspectRatio: false,
