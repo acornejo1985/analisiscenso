@@ -11,25 +11,25 @@
   const KM2 = 'km\u00B2';
 
   const palette = {
-    teal: '#4f46e5',
-    tealDark: '#3730a3',
-    tealLight: '#a5b4fc',
-    navy: '#11162a',
-    coral: '#f43f7a',
-    sand: '#f59e0b',
-    yellow: '#fbbf24',
-    slate: '#6b7285',
-    sky: '#06b6d4',
-    plum: '#8b5cf6',
-    gray: '#c7c9d6'
+    teal: '#1f9d7a',
+    tealDark: '#166b57',
+    tealLight: '#a8dec9',
+    navy: '#12382f',
+    coral: '#2e7d5b',
+    sand: '#7fcca8',
+    yellow: '#b9e3c9',
+    slate: '#6a7f77',
+    sky: '#4fbf9a',
+    plum: '#4f9f84',
+    gray: '#c9d9d2'
   };
 
   Chart.defaults.font.family = '"DM Sans", system-ui, -apple-system, sans-serif';
-  Chart.defaults.color = '#6b7285';
-  Chart.defaults.scale.grid.color = '#eef0f5';
+  Chart.defaults.color = '#5f726b';
+  Chart.defaults.scale.grid.color = '#e8efec';
   Chart.defaults.plugins.legend.labels.usePointStyle = true;
   Chart.defaults.plugins.legend.labels.boxWidth = 8;
-  Chart.defaults.plugins.tooltip.backgroundColor = '#1e2235';
+  Chart.defaults.plugins.tooltip.backgroundColor = '#183d33';
   Chart.defaults.plugins.tooltip.padding = 10;
   Chart.defaults.plugins.tooltip.cornerRadius = 8;
 
@@ -119,7 +119,7 @@
           <div class="prog-bar cat" data-w="${it.cat}" style="width:0%"></div>
         </div>
       </div>`).join('') +
-      `<div class="prog-legend"><span><span class="dot" style="background:#4f46e5;display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px"></span>Argentina</span><span><span class="dot" style="background:transparent;border:2px solid #06b6d4;display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle"></span>Catamarca (marco)</span></div>`;
+      `<div class="prog-legend"><span><span class="dot" style="background:#1f9d7a;display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px"></span>Argentina</span><span><span class="dot" style="background:transparent;border:2px solid #0f6f57;display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle"></span>Catamarca (marco)</span></div>`;
 
     const obs = new IntersectionObserver((entries) => {
       if (!entries[0].isIntersecting) return;
@@ -231,7 +231,7 @@
         .sort((a,b)=>b.value-a.value);
       const labels = rows.map(r=>r.name);
       const values = rows.map(r=>r.value);
-      const colors = rows.map(r => r.name === provName ? palette.coral : (r.name === 'Catamarca' ? '#c7d2fe' : '#818cf8'));
+      const colors = rows.map(r => r.name === provName ? palette.coral : (r.name === 'Catamarca' ? '#bfe5d4' : '#6fbe9e'));
 
       document.getElementById('panel-chart-title').textContent = 'Ranking de provincias: ' + info.label;
       document.getElementById('panel-chart-desc').textContent = provName === '__all__'
@@ -287,8 +287,8 @@
         data: {
           labels,
           datasets: [
-            { label: provName, data: provValues, backgroundColor:'rgba(244,63,122,0.16)', borderColor: palette.coral, pointBackgroundColor: palette.coral, borderWidth:2 },
-            { label: 'Promedio nacional', data: avgValues, backgroundColor:'rgba(79,70,229,0.12)', borderColor: palette.teal, pointBackgroundColor: palette.teal, borderWidth:2 }
+            { label: provName, data: provValues, backgroundColor:'rgba(46,125,91,0.16)', borderColor: palette.coral, pointBackgroundColor: palette.coral, borderWidth:2 },
+            { label: 'Promedio nacional', data: avgValues, backgroundColor:'rgba(31,157,122,0.12)', borderColor: palette.teal, pointBackgroundColor: palette.teal, borderWidth:2 }
           ]
         },
         options: {
@@ -366,10 +366,10 @@
       label: p.provincia,
       pob: p.pob2022
     }));
-    const colors = D.provincias.map(p => p.provincia === 'Catamarca' ? palette.coral : (p.provincia === 'Ciudad Autónoma de Buenos Aires' ? palette.navy : 'rgba(79,70,229,0.65)'));
+    const colors = D.provincias.map(p => p.provincia === 'Catamarca' ? palette.coral : (p.provincia === 'Ciudad Autónoma de Buenos Aires' ? palette.navy : 'rgba(31,157,122,0.65)'));
     new Chart(ctx, {
       type: 'bubble',
-      data: { datasets: [{ label: 'Provincias', data, backgroundColor: colors, borderColor: colors.map(c => c === 'rgba(79,70,229,0.65)' ? palette.teal : c), borderWidth: 1 }] },
+      data: { datasets: [{ label: 'Provincias', data, backgroundColor: colors, borderColor: colors.map(c => c === 'rgba(31,157,122,0.65)' #1f9d7a : c), borderWidth: 1 }] },
       options: {
         responsive: true,
         maintainAspectRatio: false,
@@ -429,7 +429,7 @@
         return sortDir * ((va || 0) - (vb || 0));
       });
       tbody.innerHTML = rows.map(r => `
-        <tr${r.provincia === 'Catamarca' ? ' style="background:#f5f3ff;font-weight:600"' : ''}>
+        <tr${r.provincia === 'Catamarca' ? ' style="background:#f1faf6;font-weight:600"' : ''}>
           <td>${r.provincia}</td>
           <td class="num">${fmt.format(r.pob2010)}</td>
           <td class="num">${fmt.format(r.pob2022)}</td>
@@ -491,10 +491,10 @@
     const keys = ['agua', 'cloaca', 'gas_red', 'internet', 'computadora'];
     function colorFor(v) {
       const t = Math.max(0, Math.min(1, (v - 20) / 80));
-      const r = Math.round(245 + (79 - 245) * t);
-      const g = Math.round(245 + (70 - 245) * t);
-      const b = Math.round(255 + (229 - 255) * t);
-      const text = t > 0.58 ? '#fff' : '#1e2235';
+      const r = Math.round(242 + (31 - 242) * t);
+      const g = Math.round(250 + (122 - 250) * t);
+      const b = Math.round(247 + (92 - 247) * t);
+      const text = t > 0.58 ? '#fff' : '#1d2e28';
       return { bg: `rgb(${r},${g},${b})`, text };
     }
     const rows = [...D.servicios].sort((a,b) => b.internet - a.internet);
@@ -504,8 +504,8 @@
         const c = colorFor(v);
         return `<td class="heat" style="background:${c.bg};color:${c.text}">${fmt1.format(v)}%</td>`;
       }).join('');
-      const hl = r.provincia === 'Catamarca' ? ' style="outline:2px solid #f43f7a;outline-offset:-2px"' : '';
-      return `<tr${hl}><td>${r.provincia}${r.provincia === 'Catamarca' ? ' <span style="color:#f43f7a;font-size:.75rem;font-weight:700">\u25CF</span>' : ''}</td>${cells}</tr>`;
+      const hl = r.provincia === 'Catamarca' ? ' style="outline:2px solid #2f8f6f;outline-offset:-2px"' : '';
+      return `<tr${hl}><td>${r.provincia}${r.provincia === 'Catamarca' ? ' <span style="color:#1f7a5c;font-size:.75rem;font-weight:700">\u25CF</span>' : ''}</td>${cells}</tr>`;
     }).join('');
   }
 
@@ -518,8 +518,8 @@
       data: {
         labels,
         datasets: [
-          { label: 'Argentina', data: D.catamarca_vs_pais.map(r => r.argentina), backgroundColor: 'rgba(79,70,229,0.18)', borderColor: palette.teal, pointBackgroundColor: palette.teal, borderWidth: 2 },
-          { label: 'Catamarca', data: D.catamarca_vs_pais.map(r => r.catamarca), backgroundColor: 'rgba(244,63,122,0.15)', borderColor: palette.coral, pointBackgroundColor: palette.coral, borderWidth: 2 }
+          { label: 'Argentina', data: D.catamarca_vs_pais.map(r => r.argentina), backgroundColor: 'rgba(31,157,122,0.18)', borderColor: palette.teal, pointBackgroundColor: palette.teal, borderWidth: 2 },
+          { label: 'Catamarca', data: D.catamarca_vs_pais.map(r => r.catamarca), backgroundColor: 'rgba(46,125,91,0.15)', borderColor: palette.coral, pointBackgroundColor: palette.coral, borderWidth: 2 }
         ]
       },
       options: {
@@ -572,7 +572,7 @@
       type: 'line',
       data: {
         labels: D.censos.map(r => r.anio),
-        datasets: [{ label: 'Población total', data: D.censos.map(r => r.poblacion), borderColor: palette.teal, backgroundColor: 'rgba(79,70,229,0.15)', fill: true, tension: 0.3, pointRadius: 4, pointBackgroundColor: palette.navy, borderWidth: 3 }]
+        datasets: [{ label: 'Población total', data: D.censos.map(r => r.poblacion), borderColor: palette.teal, backgroundColor: 'rgba(31,157,122,0.15)', fill: true, tension: 0.3, pointRadius: 4, pointBackgroundColor: palette.navy, borderWidth: 3 }]
       },
       options: {
         responsive: true,
@@ -619,8 +619,8 @@
       data: {
         labels,
         datasets: [
-          { label: 'Varones', data: D.edades.map(r => -r.varones), backgroundColor: 'rgba(17,22,42,0.75)', borderRadius: 4, borderSkipped: false },
-          { label: 'Mujeres', data: D.edades.map(r => r.mujeres), backgroundColor: 'rgba(79,70,229,0.75)', borderRadius: 4, borderSkipped: false }
+          { label: 'Varones', data: D.edades.map(r => -r.varones), backgroundColor: 'rgba(18,56,47,0.75)', borderRadius: 4, borderSkipped: false },
+          { label: 'Mujeres', data: D.edades.map(r => r.mujeres), backgroundColor: 'rgba(31,157,122,0.75)', borderRadius: 4, borderSkipped: false }
         ]
       },
       options: {
@@ -713,7 +713,7 @@
       data: {
         labels: rows.map(r => r.departamento),
         datasets: [
-          { label: 'Población 2010', data: rows.map(r => r.pob2010), backgroundColor: 'rgba(17,22,42,0.35)', borderRadius: 4, borderSkipped: false },
+          { label: 'Población 2010', data: rows.map(r => r.pob2010), backgroundColor: 'rgba(18,56,47,0.25)', borderRadius: 4, borderSkipped: false },
           { label: 'Población 2022', data: rows.map(r => r.pob2022), backgroundColor: palette.teal, borderRadius: 4, borderSkipped: false }
         ]
       },
