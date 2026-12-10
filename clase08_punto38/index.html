@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tablero Censo 2022 Argentina | Clase 08</title>
+  <meta name="description" content="Dashboard interactivo con datos del Censo Nacional 2022 (INDEC): indicadores, provincias, servicios, educación y población.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="bg-shape bg-a"></div>
+  <div class="bg-shape bg-b"></div>
+
+  <header class="hero">
+    <div class="wrap hero-inner">
+      <p class="eyebrow">IA Generativa para Todos · Clase 08 · Paso 38</p>
+      <h1>Tablero interactivo <span class="accent">Censo 2022</span></h1>
+      <p class="lead">Exploración visual de los datos definitivos del INDEC: población, hogares, servicios, educación y territorio. Todos los gráficos se generan a partir de la planilla <code>datos_censo_2022.xlsx</code>.</p>
+      <div class="hero-meta">
+        <span class="pill">Fuente: INDEC · Censo 2022</span>
+        <span class="pill">Argentina y Catamarca</span>
+        <span class="pill" id="last-updated">Datos definitivos</span>
+      </div>
+    </div>
+  </header>
+
+  <nav class="toc wrap" aria-label="Secciones">
+    <a href="#panel">Panel interactivo</a>
+    <a href="#kpis">Indicadores</a>
+    <a href="#provincias">Provincias</a>
+    <a href="#servicios">Servicios</a>
+    <a href="#comparacion">Catamarca vs país</a>
+    <a href="#poblacion">Población</a>
+    <a href="#educacion">Educación</a>
+    <a href="#catamarca">Catamarca</a>
+  </nav>
+
+  <main class="wrap">
+
+    <!-- Panel interactivo -->
+    <section id="panel" class="section">
+      <div class="section-head">
+        <p class="section-kicker">Panel interactivo</p>
+        <h2>Explorá por provincia</h2>
+        <p>Seleccioná una provincia para ver sus indicadores clave y comparar con el promedio nacional. Los gráficos y la tabla se actualizan automáticamente.</p>
+      </div>
+
+      <div class="card panel-card">
+        <div class="panel-controls">
+          <div class="control">
+            <label for="sel-provincia">Provincia</label>
+            <select id="sel-provincia">
+              <option value="__all__">Todas las provincias</option>
+            </select>
+          </div>
+          <div class="control">
+            <label for="sel-metrica">Métrica destacada</label>
+            <select id="sel-metrica">
+              <option value="pob2022" selected>Población 2022</option>
+              <option value="densidad">Densidad (hab/km²)</option>
+              <option value="crecimiento">Crecimiento 2010-2022 (%)</option>
+              <option value="internet">Hogares con internet (%)</option>
+              <option value="agua">Agua de red (%)</option>
+              <option value="cloaca">Cloaca (%)</option>
+            </select>
+          </div>
+          <button id="btn-reset" class="btn-reset" type="button">Restablecer</button>
+        </div>
+
+        <div class="panel-kpis">
+          <div class="pkpi">
+            <div class="pkpi-label">Población 2022</div>
+            <div class="pkpi-value" id="pk-pob">-</div>
+            <div class="pkpi-sub" id="pk-pob-sub">-</div>
+          </div>
+          <div class="pkpi">
+            <div class="pkpi-label">Crecimiento 2010-2022</div>
+            <div class="pkpi-value" id="pk-crec">-</div>
+            <div class="pkpi-sub" id="pk-crec-sub">-</div>
+          </div>
+          <div class="pkpi">
+            <div class="pkpi-label">Densidad</div>
+            <div class="pkpi-value" id="pk-dens">-</div>
+            <div class="pkpi-sub" id="pk-dens-sub">hab/km²</div>
+          </div>
+          <div class="pkpi">
+            <div class="pkpi-label">Internet en hogares</div>
+            <div class="pkpi-value" id="pk-int">-</div>
+            <div class="pkpi-sub" id="pk-int-sub">-</div>
+          </div>
+          <div class="pkpi">
+            <div class="pkpi-label">Agua de red</div>
+            <div class="pkpi-value" id="pk-agua">-</div>
+            <div class="pkpi-sub" id="pk-agua-sub">-</div>
+          </div>
+          <div class="pkpi">
+            <div class="pkpi-label">Cloaca</div>
+            <div class="pkpi-value" id="pk-cloaca">-</div>
+            <div class="pkpi-sub" id="pk-cloaca-sub">-</div>
+          </div>
+        </div>
+
+        <div class="grid-2 panel-charts">
+          <div>
+            <div class="card-head">
+              <h3 id="panel-chart-title">Ranking de provincias</h3>
+              <p id="panel-chart-desc">Comparación según la métrica seleccionada. La provincia elegida se resalta.</p>
+            </div>
+            <div class="chart-box chart-tall">
+              <canvas id="chartPanel"></canvas>
+            </div>
+          </div>
+          <div>
+            <div class="card-head">
+              <h3>Perfil de servicios de la provincia</h3>
+              <p>Comparación de la provincia seleccionada contra el promedio nacional (servicios en hogares).</p>
+            </div>
+            <div class="chart-box chart-tall">
+              <canvas id="chartPanelRadar"></canvas>
+            </div>
+          </div>
+        </div>
+        <p class="chart-note" id="panel-note">Tip: hacé clic en una barra del ranking o elegí una provincia en el selector para explorar su perfil.</p>
+      </div>
+    </section>
+
+    <!-- KPIs -->
+    <section id="kpis" class="section">
+      <div class="section-head">
+        <p class="section-kicker">1 · Totales</p>
+        <h2>Números clave</h2>
+        <p>Indicadores principales de Argentina y Catamarca. Los contadores se animan al cargar.</p>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Población total · Argentina</div>
+          <div class="kpi-value" data-target="45892285" data-suffix="">0</div>
+          <div class="kpi-note">Censo 2022</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Población total · Catamarca</div>
+          <div class="kpi-value" data-target="429562" data-suffix="">0</div>
+          <div class="kpi-note">Censo 2022</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Hogares · Argentina</div>
+          <div class="kpi-value" data-target="15932302" data-suffix="">0</div>
+          <div class="kpi-note">Total de hogares</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Hogares · Catamarca</div>
+          <div class="kpi-value" data-target="135153" data-suffix="">0</div>
+          <div class="kpi-note">Total de hogares</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <h3>Velocímetro: agua de red</h3>
+            <p>Porcentaje de hogares con agua de red. Catamarca supera al promedio nacional.</p>
+          </div>
+          <div class="gauge-wrap">
+            <div class="gauge">
+              <svg viewBox="0 0 200 120" class="gauge-svg" aria-label="Velocímetro agua de red">
+                <defs>
+                  <linearGradient id="gaugeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" style="stop-color:#f43f7a"/>
+                    <stop offset="50%" style="stop-color:#8b5cf6"/>
+                    <stop offset="100%" style="stop-color:#4f46e5"/>
+                  </linearGradient>
+                </defs>
+                <path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="#e9ecef" stroke-width="16" stroke-linecap="round"/>
+                <path id="gauge-arc-ar" d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="url(#gaugeGrad)" stroke-width="16" stroke-linecap="round" stroke-dasharray="251.3" stroke-dashoffset="251.3"/>
+                <path id="gauge-arc-cat" d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="#06b6d4" stroke-width="6" stroke-linecap="round" stroke-dasharray="251.3" stroke-dashoffset="251.3" opacity="0.45"/>
+                <line id="gauge-needle" x1="100" y1="100" x2="100" y2="32" stroke="#11162a" stroke-width="3" stroke-linecap="round" transform="rotate(-90 100 100)"/>
+                <circle cx="100" cy="100" r="6" fill="#11162a"/>
+              </svg>
+              <div class="gauge-value"><span id="gauge-num">0</span><small>%</small></div>
+            </div>
+            <div class="gauge-legend">
+              <div><span class="dot" style="background:#4f46e5"></span>Argentina: <strong>85,0%</strong></div>
+              <div><span class="dot" style="background:#06b6d4"></span>Catamarca: <strong>93,8%</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Barras de progreso: servicios básicos</h3>
+            <p>Comparación rápida de cobertura en hogares (Argentina vs. Catamarca).</p>
+          </div>
+          <div class="progress-list" id="progress-list">
+            <!-- filled by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Provincias -->
+    <section id="provincias" class="section">
+      <div class="section-head">
+        <p class="section-kicker">2 · Provincias</p>
+        <h2>Población y territorio</h2>
+        <p>Distribución de la población por provincia, crecimiento intercensal y relación entre superficie, densidad y tamaño.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head row">
+          <div>
+            <h3>Población por provincia (Censo 2022)</h3>
+            <p>Ordenado de mayor a menor. Pasá el mouse para ver el valor exacto.</p>
+          </div>
+          <div class="control">
+            <label for="prov-sort">Ordenar por</label>
+            <select id="prov-sort">
+              <option value="pob2022" selected>Población 2022</option>
+              <option value="crecimiento">Crecimiento 2010-2022 (%)</option>
+              <option value="densidad">Densidad (hab/km²)</option>
+            </select>
+          </div>
+        </div>
+        <div class="chart-box chart-tall">
+          <canvas id="chartProvincias"></canvas>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <h3>Burbujas: superficie, densidad y población</h3>
+            <p>Eje X: superficie (km²). Eje Y: densidad (hab/km², escala logarítmica). Tamaño: población 2022. CABA se destaca por su densidad extrema.</p>
+          </div>
+          <div class="chart-box">
+            <canvas id="chartBurbujas"></canvas>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h3>Crecimiento intercensal 2010-2022</h3>
+            <p>Variación porcentual de población por provincia. Las provincias patagónicas lideran el crecimiento relativo.</p>
+          </div>
+          <div class="chart-box">
+            <canvas id="chartCrecimiento"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head row">
+          <div>
+            <h3>Tabla de datos por provincia</h3>
+            <p>Datos completos del Censo 2022. Hacé clic en un encabezado para ordenar.</p>
+          </div>
+          <input id="prov-search" class="search" type="search" placeholder="Buscar provincia..." aria-label="Buscar provincia">
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" id="tabla-provincias">
+            <thead>
+              <tr>
+                <th data-key="provincia">Provincia</th>
+                <th data-key="pob2010" class="num">Pob. 2010</th>
+                <th data-key="pob2022" class="num">Pob. 2022</th>
+                <th data-key="crecimiento" class="num">Crec. %</th>
+                <th data-key="mujeres" class="num">Mujeres</th>
+                <th data-key="varones" class="num">Varones</th>
+                <th data-key="superficie" class="num">Sup. km²</th>
+                <th data-key="densidad" class="num">Densidad</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Servicios -->
+    <section id="servicios" class="section">
+      <div class="section-head">
+        <p class="section-kicker">3 y 4 · Hogares y servicios</p>
+        <h2>Cómo viven los hogares</h2>
+        <p>Combustible para cocinar y acceso a servicios básicos por provincia.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3>Combustible principal para cocinar (barras apiladas)</h3>
+          <p>Distribución de hogares por tipo de combustible. El gas de garrafa y el gas de red marcan diferencias regionales fuertes.</p>
+        </div>
+        <div class="chart-box chart-tall">
+          <canvas id="chartCocina"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3>Mapa de calor: cobertura de servicios por provincia</h3>
+          <p>Porcentaje de hogares con cada servicio. Los colores van de menor (claro) a mayor (intenso) cobertura.</p>
+        </div>
+        <div class="table-wrap">
+          <table class="heatmap" id="heatmap-servicios">
+            <thead>
+              <tr>
+                <th>Provincia</th>
+                <th>Agua de red</th>
+                <th>Cloaca</th>
+                <th>Gas de red</th>
+                <th>Internet</th>
+                <th>Computadora/tablet</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="heat-legend">
+          <span>Menor cobertura</span>
+          <span class="heat-scale"><i style="background:#f5f5ff"></i><i style="background:#c7d2fe"></i><i style="background:#818cf8"></i><i style="background:#6366f1"></i><i style="background:#4338ca"></i></span>
+          <span>Mayor cobertura</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Comparación -->
+    <section id="comparacion" class="section">
+      <div class="section-head">
+        <p class="section-kicker">5 y 6 · Comparación</p>
+        <h2>Catamarca frente al país</h2>
+        <p>Comparación de indicadores de hogar y relación entre densidad e internet.</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <h3>Radar: Catamarca vs. Argentina</h3>
+            <p>Porcentaje de hogares (salvo salud, que es % de población con obra social/prepaga). Catamarca destaca en agua de red y computación, pero está por debajo en gas de red y cloaca.</p>
+          </div>
+          <div class="chart-box">
+            <canvas id="chartRadar"></canvas>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head row">
+            <div>
+              <h3>Dispersión: densidad e internet</h3>
+              <p>Cada punto es una provincia. ¿Más densidad implica más internet en el hogar?</p>
+            </div>
+            <label class="check"><input type="checkbox" id="toggle-caba" checked> Incluir CABA</label>
+          </div>
+          <div class="chart-box">
+            <canvas id="chartDispersion"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Población -->
+    <section id="poblacion" class="section">
+      <div class="section-head">
+        <p class="section-kicker">7, 8, 9 y 12 · Población</p>
+        <h2>Evolución y estructura</h2>
+        <p>Cómo creció la población argentina, cómo envejece y cómo se compone por edad y sexo.</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <h3>Evolución de la población (1869-2022)</h3>
+            <p>Serie histórica de censos nacionales. La población se multiplicó por 25 desde el primer censo.</p>
+          </div>
+          <div class="chart-box">
+            <canvas id="chartCensos"></canvas>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h3>Población de 65 años y más (%)</h3>
+            <p>Envejecimiento poblacional: Argentina y Catamarca, censos 1970 a 2022.</p>
+          </div>
+          <div class="chart-box">
+            <canvas id="chartMayores"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <h3>Pirámide de población (Argentina, 2022)</h3>
+            <p>Distribución por grupos de edad y sexo registrado al nacer. Mujeres a la derecha, varones a la izquierda.</p>
+          </div>
+          <div class="chart-box chart-tall">
+            <canvas id="chartPiramide"></canvas>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h3>Cobertura de salud y composición por sexo</h3>
+            <p>Dos miradas de la población: cómo se cubre la salud y la distribución por sexo.</p>
+          </div>
+          <div class="two-donuts">
+            <div class="donut-block">
+              <h4>Cobertura de salud (Argentina)</h4>
+              <div class="chart-box chart-small"><canvas id="chartSalud"></canvas></div>
+            </div>
+            <div class="donut-block">
+              <h4>Población por sexo (Argentina)</h4>
+              <div class="chart-box chart-small"><canvas id="chartSexo"></canvas></div>
+            </div>
+          </div>
+          <p class="chart-note">Nota: cobertura de salud calculada sobre población en viviendas particulares; sexo sobre población total.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Educación -->
+    <section id="educacion" class="section">
+      <div class="section-head">
+        <p class="section-kicker">10 y 11 · Educación</p>
+        <h2>Recorrido educativo</h2>
+        <p>Hasta dónde llegó la población que ya no asiste a la escuela y el nivel máximo alcanzado.</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <h3>Embudo educativo (Argentina, 2022)</h3>
+            <p>De quienes asistieron a la escuela, cuántos completaron cada etapa. La caída más fuerte aparece al llegar al nivel superior/universitario completo.</p>
+          </div>
+          <div class="funnel" id="funnel"></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h3>Nivel educativo alcanzado (completo/incompleto)</h3>
+            <p>Población de 5 años y más por máximo nivel alcanzado. El primario muestra alta finalización; el superior/universitario concentra más incompletos.</p>
+          </div>
+          <div class="chart-box">
+            <canvas id="chartNivel"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Catamarca -->
+    <section id="catamarca" class="section">
+      <div class="section-head">
+        <p class="section-kicker">13 · Catamarca</p>
+        <h2>Departamentos de Catamarca</h2>
+        <p>Población por departamento en los censos 2010 y 2022 y su variación.</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <h3>Población por departamento (2022)</h3>
+            <p>Capital concentra la mayor parte de la población provincial.</p>
+          </div>
+          <div class="chart-box chart-tall">
+            <canvas id="chartDeptos"></canvas>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h3>Variación 2010-2022 por departamento</h3>
+            <p>Crecimiento porcentual. Antofagasta de la Sierra muestra el mayor aumento relativo, con una base poblacional pequeña.</p>
+          </div>
+          <div class="chart-box chart-tall">
+            <canvas id="chartDeptosVar"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <div>
+        <strong>Tablero Censo 2022</strong>
+        <p>Hecho para el curso IA Generativa para Todos (Clase 08, Paso 38). Datos: INDEC, Censo Nacional de Población, Hogares y Viviendas 2022 (resultados definitivos).</p>
+      </div>
+      <div class="footer-links">
+        <a href="https://censo.gob.ar/index.php/datos_definitivos/" target="_blank" rel="noopener">Fuente INDEC</a>
+        <a href="https://www.indec.gob.ar/" target="_blank" rel="noopener">INDEC</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
